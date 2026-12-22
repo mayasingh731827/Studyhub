@@ -73,46 +73,46 @@ export const HERO_IMAGE = '/src/assets/images/studyhub_hero_classroom_1797955000
 export const SUBJECT_METADATA: Record<Subject, SubjectMeta> = {
   Mathematics: {
     name: 'Mathematics',
-    subtitle: 'Algebra, geometry, rational numbers & mensuration',
+    subtitle: 'Ganita Prakash · Squares, cubes, powers & geometry',
     image: '/src/assets/images/subject_mathematics_1797954997677.jpg',
     index: '01',
   },
   Science: {
     name: 'Science',
-    subtitle: 'Force, light, chemical effects & cell structure',
+    subtitle: 'Curiosity · Living world, forces, light & matter',
     image: '/src/assets/images/subject_science_1797954999529.jpg',
     index: '02',
   },
   English: {
     name: 'English',
-    subtitle: 'Literature, prose, poetry & grammar practice',
+    subtitle: 'Poorvi · Wit & wisdom, values, prose & poetry',
     image: '/src/assets/images/subject_english_library_1797955001739.jpg',
     index: '03',
   },
   Computer: {
     name: 'Computer',
-    subtitle: 'Algorithms, HTML, databases & digital literacy',
+    subtitle: 'Algorithms, HTML, digital literacy & logic',
     image: '/src/assets/images/subject_computer_lab_1797955000215.jpg',
     index: '04',
   },
   Hindi: {
     name: 'Hindi',
-    subtitle: 'Vasant chapters, vyakaran & writing skills',
+    subtitle: 'Malhar (मल्हार) · Literature, poems & vyakaran',
     index: '05',
   },
   'Social Science': {
     name: 'Social Science',
-    subtitle: 'History, geography & Indian civics',
+    subtitle: 'Exploring Society · Resources, history & civics',
     index: '06',
   },
   Sanskrit: {
     name: 'Sanskrit',
-    subtitle: 'Ruchira lessons, shlokas & grammar notes',
+    subtitle: 'Deepakam (दीपकम्) · Shlokas, reading & grammar',
     index: '07',
   },
 };
 
-export const STORE_KEY = 'studyhub_class8_v3';
+export const STORE_KEY = 'studyhub_class8_v4_ncert';
 export const ADMIN_SESSION_KEY = 'studyhub_admin_vansh_session';
 export const ADMIN_NAME = 'Vansh';
 export const DEMO_ADMIN_PASSWORD = 'studyhub123';

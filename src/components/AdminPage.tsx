@@ -24,6 +24,7 @@ import {
   type VideoLecture,
 } from '../types/studyhub';
 import {
+  cloneDefaultData,
   extractYouTubeId,
   formatDateTime,
   formatFileSize,
@@ -174,10 +175,8 @@ export function AdminPage({
             Sign in to Admin dashboard
           </button>
 
-          <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed">
-            <strong>Local browser demo:</strong> Default password is{' '}
-            <code className="font-mono font-semibold">{DEMO_ADMIN_PASSWORD}</code>.
-            Because this app stores data in your browser without a cloud backend, content is saved on this device only and the demo password is not secure for public hosting.
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 leading-relaxed">
+            Changes saved here apply in this browser only. For true password security and live updates across all classmates&apos; devices, connect a cloud backend such as Firebase.
           </div>
         </form>
       </div>
@@ -917,6 +916,25 @@ export function AdminPage({
                 className="sr-only"
               />
             </label>
+          </div>
+
+          <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Restore default NCERT Class 8 library</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Reloads the preloaded New NCERT notes, homework, lectures, and announcements.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const ok = onReplaceAllData(cloneDefaultData());
+                if (ok) onNotify('Default New NCERT Class 8 library restored.', 'success');
+              }}
+              className="px-4 py-2 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold hover:bg-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Restore defaults
+            </button>
           </div>
 
           <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

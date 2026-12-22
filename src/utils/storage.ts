@@ -1,3 +1,4 @@
+import { NEW_NCERT_CLASS8_DATA } from '../data/ncertSeed';
 import {
   ADMIN_SESSION_KEY,
   ANNOUNCEMENT_LEVELS,
@@ -13,11 +14,17 @@ import {
   type VideoLecture,
 } from '../types/studyhub';
 
-const EMPTY_DATA: StudyHubData = {
-  resources: [],
-  videos: [],
-  announcements: [],
-};
+export function cloneDefaultData(): StudyHubData {
+  const byOldest = <T extends { createdAt: string }>(arr: T[]) =>
+    [...arr].sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    );
+  return {
+    resources: byOldest(NEW_NCERT_CLASS8_DATA.resources),
+    videos: byOldest(NEW_NCERT_CLASS8_DATA.videos),
+    announcements: byOldest(NEW_NCERT_CLASS8_DATA.announcements),
+  };
+}
 
 export function generateId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -29,7 +36,7 @@ export function generateId(): string {
 export function loadStudyHubData(): StudyHubData {
   try {
     const raw = window.localStorage.getItem(STORE_KEY);
-    if (!raw) return { ...EMPTY_DATA };
+    if (!raw) return cloneDefaultData();
     const parsed = JSON.parse(raw) as Partial<StudyHubData>;
     return {
       resources: Array.isArray(parsed.resources) ? parsed.resources : [],
@@ -37,7 +44,7 @@ export function loadStudyHubData(): StudyHubData {
       announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
     };
   } catch {
-    return { ...EMPTY_DATA };
+    return cloneDefaultData();
   }
 }
 

@@ -229,7 +229,7 @@ export function ResourcesPage({
                     {item.title}
                   </h2>
                   {item.description && (
-                    <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line">
                       {item.description}
                     </p>
                   )}
