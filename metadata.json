@@ -1,0 +1,6 @@
+{
+  "name": "StudyHub Class 8",
+  "description": "StudyHub Class 8 digital classroom managed by Admin Vansh for notes, homework, assignments, video lectures, and class announcements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
