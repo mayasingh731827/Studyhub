@@ -162,4 +162,6 @@ export const NEW_NCERT_CLASS8_DATA: StudyHubData = {
       createdAt: '2026-12-22T08:30:00.000Z',
     },
   ],
+  feedback: [],
+  activity: [],
 };

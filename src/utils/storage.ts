@@ -2,15 +2,21 @@ import { NEW_NCERT_CLASS8_DATA } from '../data/ncertSeed';
 import {
   ADMIN_SESSION_KEY,
   ANNOUNCEMENT_LEVELS,
+  COUNTDOWN_KEY,
   RESOURCE_TYPES,
   STORE_KEY,
   SUBJECTS,
+  TIMETABLE_KEY,
+  type ActivityEntry,
   type Announcement,
   type AnnouncementLevel,
+  type ExamCountdown,
+  type FeedbackEntry,
   type ResourceType,
   type StudyHubData,
   type StudyResource,
   type Subject,
+  type TimetableSlot,
   type VideoLecture,
 } from '../types/studyhub';
 
@@ -23,6 +29,14 @@ export function cloneDefaultData(): StudyHubData {
     resources: byOldest(NEW_NCERT_CLASS8_DATA.resources),
     videos: byOldest(NEW_NCERT_CLASS8_DATA.videos),
     announcements: byOldest(NEW_NCERT_CLASS8_DATA.announcements),
+    feedback: [],
+    activity: [
+      {
+        id: 'init_ncert',
+        action: 'Loaded New NCERT Class 8 study library',
+        createdAt: '2026-12-22T09:00:00.000Z',
+      },
+    ],
   };
 }
 
@@ -42,6 +56,8 @@ export function loadStudyHubData(): StudyHubData {
       resources: Array.isArray(parsed.resources) ? parsed.resources : [],
       videos: Array.isArray(parsed.videos) ? parsed.videos : [],
       announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+      feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
+      activity: Array.isArray(parsed.activity) ? parsed.activity : [],
     };
   } catch {
     return cloneDefaultData();
@@ -77,7 +93,58 @@ export function saveAdminSession(active: boolean): void {
       window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
     }
   } catch {
-    // Ignore storage unavailability
+    // Ignore unavailable storage
+  }
+}
+
+const DEFAULT_TIMETABLE: TimetableSlot[] = [
+  { id: 'tt-1', day: 'Monday', subject: 'Mathematics', time: '4:30 PM – 5:30 PM' },
+  { id: 'tt-2', day: 'Tuesday', subject: 'Science', time: '4:30 PM – 5:30 PM' },
+  { id: 'tt-3', day: 'Wednesday', subject: 'Social Science', time: '4:30 PM – 5:30 PM' },
+  { id: 'tt-4', day: 'Thursday', subject: 'English', time: '4:30 PM – 5:15 PM' },
+  { id: 'tt-5', day: 'Friday', subject: 'Hindi', time: '4:30 PM – 5:15 PM' },
+  { id: 'tt-6', day: 'Saturday', subject: 'Sanskrit', time: '10:00 AM – 10:45 AM' },
+];
+
+export function loadTimetable(): TimetableSlot[] {
+  try {
+    const raw = window.localStorage.getItem(TIMETABLE_KEY);
+    if (!raw) return DEFAULT_TIMETABLE;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : DEFAULT_TIMETABLE;
+  } catch {
+    return DEFAULT_TIMETABLE;
+  }
+}
+
+export function saveTimetable(slots: TimetableSlot[]): void {
+  try {
+    window.localStorage.setItem(TIMETABLE_KEY, JSON.stringify(slots));
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+export function loadExamCountdown(): ExamCountdown {
+  try {
+    const raw = window.localStorage.getItem(COUNTDOWN_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ExamCountdown>;
+      if (parsed.title && parsed.date) {
+        return { title: parsed.title, date: parsed.date };
+      }
+    }
+  } catch {
+    // Ignore storage issues
+  }
+  return { title: 'Class 8 Final Exams', date: '2027-03-01' };
+}
+
+export function saveExamCountdown(countdown: ExamCountdown): void {
+  try {
+    window.localStorage.setItem(COUNTDOWN_KEY, JSON.stringify(countdown));
+  } catch {
+    // Ignore storage issues
   }
 }
 
@@ -142,6 +209,17 @@ export function isSafeHttpUrl(url: string): boolean {
   }
 }
 
+export function appendActivity(list: ActivityEntry[], action: string): ActivityEntry[] {
+  return [
+    ...list.slice(-39),
+    {
+      id: generateId(),
+      action,
+      createdAt: new Date().toISOString(),
+    },
+  ];
+}
+
 export function validateImportedData(raw: unknown): StudyHubData | null {
   if (!raw || typeof raw !== 'object') return null;
   const candidate = raw as Record<string, unknown>;
@@ -175,7 +253,8 @@ export function validateImportedData(raw: unknown): StudyHubData | null {
       title: typeof item.title === 'string' ? item.title.slice(0, 200) : 'Untitled material',
       subject: validSubject(item.subject),
       type: validType(item.type),
-      description: typeof item.description === 'string' ? item.description.slice(0, 1000) : '',
+      description: typeof item.description === 'string' ? item.description.slice(0, 2000) : '',
+      chapter: typeof item.chapter === 'string' ? item.chapter.slice(0, 140) : null,
       fileDataUrl:
         typeof item.fileDataUrl === 'string' && item.fileDataUrl.startsWith('data:application/pdf')
           ? item.fileDataUrl
@@ -199,6 +278,7 @@ export function validateImportedData(raw: unknown): StudyHubData | null {
       subject: validSubject(item.subject),
       youtubeUrl: item.youtubeUrl as string,
       description: typeof item.description === 'string' ? item.description.slice(0, 600) : '',
+      chapter: typeof item.chapter === 'string' ? item.chapter.slice(0, 140) : null,
       createdAt:
         typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
     }));
@@ -218,5 +298,28 @@ export function validateImportedData(raw: unknown): StudyHubData | null {
     }))
     .filter((a) => a.text.trim().length > 0);
 
-  return { resources, videos, announcements };
+  const feedback: FeedbackEntry[] = Array.isArray(candidate.feedback)
+    ? candidate.feedback
+        .filter((f): f is Record<string, unknown> => Boolean(f && typeof f === 'object'))
+        .map((f) => ({
+          id: typeof f.id === 'string' ? f.id : generateId(),
+          rating: typeof f.rating === 'number' ? Math.max(1, Math.min(5, f.rating)) : 5,
+          comment: typeof f.comment === 'string' ? f.comment.slice(0, 600) : '',
+          studentName: typeof f.studentName === 'string' ? f.studentName.slice(0, 80) : undefined,
+          createdAt: typeof f.createdAt === 'string' ? f.createdAt : new Date().toISOString(),
+        }))
+    : [];
+
+  const activity: ActivityEntry[] = Array.isArray(candidate.activity)
+    ? candidate.activity
+        .filter((a): a is Record<string, unknown> => Boolean(a && typeof a === 'object'))
+        .map((a) => ({
+          id: typeof a.id === 'string' ? a.id : generateId(),
+          action: typeof a.action === 'string' ? a.action.slice(0, 200) : '',
+          createdAt: typeof a.createdAt === 'string' ? a.createdAt : new Date().toISOString(),
+        }))
+        .filter((a) => a.action.length > 0)
+    : [];
+
+  return { resources, videos, announcements, feedback, activity };
 }

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -8,11 +9,16 @@
 
 @layer base {
   html {
-    background-color: #f7f8fb;
+    background-color: #f4f6fb;
     color: #152238;
     font-family: "DM Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    background-color: #060b16;
+    color: #f1f5f9;
   }
 
   h1, h2, h3, h4 {
@@ -21,9 +27,53 @@
   }
 
   :focus-visible {
-    outline: 2px solid #254edb;
+    outline: 2px solid #3b82f6;
     outline-offset: 2px;
   }
+}
+
+@keyframes sh-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sh-pulse-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sh-splash-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.sh-animate-in {
+  animation: sh-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sh-glow {
+  animation: sh-pulse-glow 2.2s ease-in-out infinite;
+}
+
+.sh-splash-progress {
+  transform-origin: left center;
+  animation: sh-splash-bar 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
